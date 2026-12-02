@@ -124,6 +124,5 @@ static void getPlayerInput(const char* prompt, char* inputBuffer, size_t size){
     int c;
     if(!didReadAll) while ((c = getchar()) != '\n' && c != EOF);
 
-
     return;
 }
