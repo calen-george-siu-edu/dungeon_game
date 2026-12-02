@@ -20,17 +20,24 @@ static void stats(Player* player, int monsterStrength);
 
 //Functions
 void playerAction(Player* player, Room* room) {
+
+    char junk;
+    char* junkp = &junk;
     switch (room->type) {
         case MONSTER:
             printf("A monster appears! It has a strength of %d!\n", room->value);
             playerEncounterMonster(player, room->value);
+            printf("\n");
             break;
         case TREASURE:
             printf("You found a treasure worth %d coins!\n", room->value);
             player->coins += room->value;
+            printf("You now have %d coins\n", player->coins);
+            getPlayerInput("Press enter to continue\n", junkp, sizeof(junkp));
             break;
         case EMPTY:
             printf("There's nothing here...\n");
+            getPlayerInput("Press enter to continue\n", junkp, sizeof(junkp));
             break;
     }
 }
@@ -69,7 +76,7 @@ static void fight(Player* player, int monsterStrength) {
 
 static void flee(Player* player, int monsterStrength){
     char decision[BUFFERSIZE];
-    int cost = monsterStrength + (monsterStrength / 3); //1.33 * monsterstrength
+    int cost = monsterStrength / 4; 
     printf("The monster doesn't let you run for free, it will cost %d coins\n", cost);
     getPlayerInput("Do you still want to flee?(y/n)\n", decision, sizeof(decision));
     if(strcmp(decision, "y") == 0) {
@@ -103,12 +110,19 @@ static void getPlayerInput(const char* prompt, char* inputBuffer, size_t size){
         exit(1);
     }
 
+    int didReadAll = 0;
     for(char* p = inputBuffer; *p != '\0'; p++) {
         *p = tolower(*p); //Make lowercase
         if(*p == '\n') {
             *p = '\0'; //Get rid of \n at end of input
+            didReadAll = 1;
             break;
         }
     }
+
+    /*Important piece of code that drains buffer after each input*/
+    int c;
+    if(!didReadAll) while ((c = getchar()) != '\n' && c != EOF);
+
     return;
 }
